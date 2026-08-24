@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Widget settimanale — To‑do</title>
+  <style>
+    :root{
+      --bg:#07070b;
+      --panel:#0d0d14;
+      --panel2:#0a0a10;
+      --text:#f4f4f7;
+      --muted:#b8b8c7;
+
+      --pink:#ff4da6;
+      --pink2:#ff7cc2;
+
+      --line: rgba(255,255,255,.10);
+      --line2: rgba(255,77,166,.28);
+
+      --radius: 16px;
+      --shadow: 0 14px 40px rgba(0,0,0,.45);
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1000px 600px at 10% 0%, rgba(255,77,166,.18), transparent 55%),
+        radial-gradient(900px 500px at 90% 0%, rgba(255,124,194,.12), transparent 60%),
+        var(--bg);
+      min-height:100vh;
+    }
+
+    .wrap{
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    header{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    h1{
+      margin:0;
+      font-size: 18px;
+      letter-spacing: .3px;
+    }
+    .sub{
+      margin-top:6px;
+      color:var(--muted);
+      font-size: 12px;
+    }
+
+    .pill{
+      border: 1px solid var(--line2);
+      background: rgba(255,77,166,.08);
+      color: rgba(255,255,255,.9);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .card{
+      border: 1px solid var(--line2);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .hd{
+      padding: 12px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(13,13,20,.55);
+    }
+    .hd h2{
+      margin:0;
+      font-size: 13px;
+      letter-spacing: .3px;
+    }
+    .bd{ padding: 14px; }
+
+    .controls{
+      display:flex;
+      gap: 10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    button{
+      cursor:pointer;
+      border-radius: 12px;
+      padding: 9px 10px;
+      border: 1px solid var(--line2);
+      background: rgba(255,77,166,.10);
+      color: var(--text);
+      font: inherit;
+    }
+    button.secondary{
+      border-color: var(--line);
+      background: rgba(255,255,255,.06);
+    }
+
+    .week{
+      display:grid;
+      grid-template-columns: repeat(7, minmax(160px, 1fr));
+      gap: 10px;
+      align-items: start;
+    }
+    @media (max-width: 1100px){
+      .week{ grid-template-columns: repeat(2, minmax(160px, 1fr)); }
+    }
+    @media (max-width: 640px){
+      .week{ grid-template-columns: 1fr; }
+    }
+
+    .day{
+      border: 1px solid var(--line);
+      background: rgba(10,10,16,.55);
+      border-radius: 14px;
+      padding: 10px;
+      min-height: 220px;
+    }
+    .day .top{
+      display:flex;
+      justify-content:space-between;
+      align-items:baseline;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(255,255,255,.12);
+    }
+    .dow{
+      font-weight: 700;
+      letter-spacing: .2px;
+      color: rgba(255,255,255,.92);
+      font-size: 13px;
+    }
+    .date{
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .add{
+      display:flex;
+      gap: 8px;
+      margin: 8px 0 10px;
+    }
+    input[type="text"]{
+      flex:1;
+      border-radius: 12px;
+      padding: 9px 10px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.25);
+      color: var(--text);
+      outline:none;
+    }
+    input[type="text"]:focus{
+      border-color: rgba(255,77,166,.65);
+      box-shadow: 0 0 0 3px rgba(255,77,166,.20);
+    }
+
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .item{
+      display:flex;
+      gap: 10px;
+      align-items:flex-start;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+    }
+    .item.done{ opacity: .75; }
+    .item.done .txt{
+      text-decoration: line-through;
+      color: rgba(244,244,247,.72);
+    }
+    .txt{
+      flex:1;
+      font-size: 12px;
+      line-height: 1.25;
+    }
+    .del{
+      border-radius: 10px;
+      padding: 6px 8px;
+      border: 1px solid rgba(255,77,166,.35);
+      background: rgba(255,77,166,.10);
+      color: rgba(255,255,255,.92);
+      font-size: 12px;
+    }
+
+    .hint{
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Widget settimanale — To‑do</h1>
+        <div class="sub">Lun–Dom, senza orari. Aggiungi task dentro ogni giorno.</div>
+      </div>
+      <div class="pill" id="weekPill"></div>
+    </header>
+
+    <section class="card">
+      <div class="hd">
+        <h2>Settimana corrente</h2>
+        <div class="controls">
+          <button class="secondary" id="prev">◀</button>
+          <button class="secondary" id="next">▶</button>
+          <button id="clear">Svuota settimana</button>
+        </div>
+      </div>
+      <div class="bd">
+        <div class="week" id="week"></div>
+        <div class="hint">I dati restano sul dispositivo. Se cambi browser o cancelli i dati di Safari, si azzerano.</div>
+      </div>
+    </section>
+  </div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+
+  const pad2 = (n) => String(n).padStart(2,'0');
+  const toISODate = (d) => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+
+  // week starts Monday
+  const startOfWeek = (d) => {
+    const x = new Date(d);
+    x.setHours(0,0,0,0);
+    const day = (x.getDay() + 6) % 7; // Mon=0
+    x.setDate(x.getDate() - day);
+    return x;
+  };
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+
+  const fmtRange = (a,b) => `${a.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})}–${b.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})}`;
+
+  const weekKey = (weekStartISO) => `weeklyTodoWidget::${weekStartISO}`;
+  const load = (weekStartISO) => {
+    const raw = localStorage.getItem(weekKey(weekStartISO));
+    if(!raw) return { todosByDay: {0:[],1:[],2:[],3:[],4:[],5:[],6:[]} };
+    try{
+      const p = JSON.parse(raw);
+      if(!p.todosByDay) throw new Error('bad');
+      return p;
+    } catch {
+      return { todosByDay: {0:[],1:[],2:[],3:[],4:[],5:[],6:[]} };
+    }
+  };
+  const save = (weekStartISO, data) => localStorage.setItem(weekKey(weekStartISO), JSON.stringify(data));
+  const uid = () => Math.random().toString(16).slice(2) + Date.now().toString(16);
+
+  const dows = ['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+
+  let weekStart = startOfWeek(new Date());
+  let weekStartISO = toISODate(weekStart);
+  let data = load(weekStartISO);
+
+  const setPill = () => {
+    const end = addDays(weekStart, 6);
+    $('#weekPill').textContent = `Settimana: ${fmtRange(weekStart, end)}`;
+  };
+
+  const render = () => {
+    setPill();
+    const root = $('#week');
+    root.innerHTML = '';
+
+    for(let day=0; day<7; day++){
+      const date = addDays(weekStart, day);
+      const dateLabel = `${pad2(date.getDate())}/${pad2(date.getMonth()+1)}`;
+
+      const col = document.createElement('div');
+      col.className = 'day';
+
+      const top = document.createElement('div');
+      top.className = 'top';
+      top.innerHTML = `<div class="dow">${dows[day]}</div><div class="date">${dateLabel}</div>`;
+
+      const add = document.createElement('div');
+      add.className = 'add';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.placeholder = 'Nuovo to‑do…';
+      const btn = document.createElement('button');
+      btn.textContent = '+';
+      btn.title = 'Aggiungi';
+      btn.addEventListener('click', () => {
+        const text = (input.value || '').trim();
+        if(!text) return;
+        data.todosByDay[day] = data.todosByDay[day] || [];
+        data.todosByDay[day].push({ id: uid(), text, done:false, createdAt: Date.now() });
+        input.value = '';
+        save(weekStartISO, data);
+        render();
+      });
+      input.addEventListener('keydown', (e) => { if(e.key === 'Enter') btn.click(); });
+
+      add.appendChild(input);
+      add.appendChild(btn);
+
+      const list = document.createElement('div');
+      list.className = 'list';
+
+      (data.todosByDay[day] || []).forEach(t => {
+        const row = document.createElement('div');
+        row.className = 'item' + (t.done ? ' done' : '');
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = !!t.done;
+        cb.addEventListener('change', () => {
+          t.done = cb.checked;
+          save(weekStartISO, data);
+          render();
+        });
+
+        const txt = document.createElement('div');
+        txt.className = 'txt';
+        txt.textContent = t.text;
+
+        const del = document.createElement('button');
+        del.className = 'del';
+        del.textContent = '×';
+        del.title = 'Elimina';
+        del.addEventListener('click', () => {
+          data.todosByDay[day] = (data.todosByDay[day] || []).filter(x => x.id !== t.id);
+          save(weekStartISO, data);
+          render();
+        });
+
+        row.appendChild(cb);
+        row.appendChild(txt);
+        row.appendChild(del);
+        list.appendChild(row);
+      });
+
+      col.appendChild(top);
+      col.appendChild(add);
+      col.appendChild(list);
+      root.appendChild(col);
+    }
+  };
+
+  const changeWeek = (delta) => {
+    weekStart = addDays(weekStart, delta*7);
+    weekStartISO = toISODate(weekStart);
+    data = load(weekStartISO);
+    render();
+  };
+
+  $('#prev').addEventListener('click', () => changeWeek(-1));
+  $('#next').addEventListener('click', () => changeWeek(1));
+  $('#clear').addEventListener('click', () => {
+    if(!confirm('Svuotare tutti i to‑do di questa settimana?')) return;
+    data = { todosByDay: {0:[],1:[],2:[],3:[],4:[],5:[],6:[]} };
+    save(weekStartISO, data);
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
